@@ -59,6 +59,21 @@ VARIABLES_V2 = {
     },
 }
 
+# Wersja v1 (pierwsza) - rowny podzial zakresu lead_time, bez wiedzy o rozkladzie danych.
+# Zachowana do porownania v1 vs v2 (strojenie) w validate.py i plots.py.
+VARIABLES_V1 = {
+    "lead_time": {
+        "range": (0, 365), "unit": "dni",
+        "sets": {
+            "krotki":  ("trapmf", (0, 0, 60, 150)),
+            "sredni":  ("trimf",  (60, 180, 300)),
+            "dlugi":   ("trapmf", (240, 330, 365, 365)),
+        },
+    },
+    "previous_cancellations": VARIABLES_V2["previous_cancellations"],
+    "total_of_special_requests": VARIABLES_V2["total_of_special_requests"],
+}
+
 OUTPUT = {
     "name": "cancel_risk", "range": (0, 100), "unit": "%",
     "sets": {

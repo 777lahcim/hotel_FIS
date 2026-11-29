@@ -19,9 +19,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 def auc_score(y, s):
     """AUC ROC (statystyka Manna-Whitneya, z obsluga remisow)."""
-    y = np.asarray(y); s = np.asarray(s)
+    y = np.asarray(y); s = np.asarray(s, dtype=float)
     ranks = pd.Series(s).rank(method="average").values
-    n1 = y.sum(); n0 = len(y) - n1
+    n1 = float(y.sum()); n0 = float(len(y)) - n1   # float: na Windows int32 przepelnia n1*n0
     return (ranks[y == 1].sum() - n1 * (n1 + 1) / 2) / (n1 * n0)
 
 def metrics(y, risk, thr=50):
@@ -78,19 +78,21 @@ def main(csv):
 
     # wykresy
     plt.rcParams.update({"font.size": 11, "axes.spines.top": False, "axes.spines.right": False})
-    fig, ax = plt.subplots(figsize=(10, 4.2)); x = np.arange(len(cal))
+    fig, ax = plt.subplots(figsize=(7.4, 3.5)); x = np.arange(len(cal))
     ax.bar(x, cal["cancel_rate"], color="#e4e7ff", edgecolor="#6764f6", label="dane: % anulowanych")
     ax.plot(x, cal["risk_v1"], "o--", color="#93a1ff", lw=2, label="FIS v1: średnie ryzyko")
     ax.plot(x, cal["risk_v2"], "o-", color="#FF000F", lw=2.5, label="FIS v2: średnie ryzyko")
-    ax.set_xticks(x); ax.set_xticklabels([str(b) for b in cal.index], rotation=25, fontsize=9)
-    ax.set_xlabel("lead_time [dni]"); ax.set_ylabel("%"); ax.set_ylim(0, 100); ax.legend(frameon=False)
+    ticks = [f"{int(b.left) + 1}–{int(b.right)}" if b.right < 10_000 else f">{int(b.left)}" for b in cal.index]
+    ax.set_xticks(x); ax.set_xticklabels(ticks, fontsize=9.5)
+    ax.set_xlabel("lead_time [dni]"); ax.set_ylabel("%"); ax.set_ylim(0, 100); ax.legend(frameon=False, fontsize=9.5, loc="upper left")
     ax.set_title("Kalibracja: rzeczywisty odsetek anulowań vs wyjście FIS", fontweight="bold")
     fig.tight_layout(); fig.savefig(f"{HERE}/figures/validation_calibration.png", dpi=160); plt.close(fig)
 
-    fig, ax = plt.subplots(figsize=(7, 4))
+    fig, ax = plt.subplots(figsize=(5.6, 3.5))
     ax.bar(cls.index.astype(str), cls["cancel_rate"], color=["#4F9A78", "#EEB84A", "#ff957e", "#FF000F"])
     for i, (r, u) in enumerate(zip(cls["cancel_rate"], cls["udzial_%"])):
         ax.text(i, r + 2, f"{r:.0f}%\n(udział {u:.0f}%)", ha="center", fontsize=9)
+    ax.set_xticks(range(len(cls))); ax.set_xticklabels(["NISKIE", "UMIARK.", "WYSOKIE", "B. WYSOKIE"], fontsize=10)
     ax.set_ylim(0, 110); ax.set_ylabel("rzeczywisty % anulowanych")
     ax.set_title("Klasy decyzyjne FIS vs rzeczywistość", fontweight="bold")
     fig.tight_layout(); fig.savefig(f"{HERE}/figures/validation_classes.png", dpi=160); plt.close(fig)

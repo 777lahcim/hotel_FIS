@@ -29,7 +29,7 @@ run_fis.m               demo w MATLAB (evalfis + gensurf)
 data/README_data.md     skąd pobrać dane
 ```
 
-## Uruchomienie (Python ≥ 3.9)
+## Uruchomienie (Python ≥ 3.7, sprawdzone na 3.7 i nowszych)
 ```
 pip install -r requirements.txt
 python demo.py --lead 200 --prev 1 --req 0     # pojedyncze wnioskowanie z wyjaśnieniem aktywnych reguł
@@ -37,9 +37,18 @@ python demo.py --gui                           # suwaki – główne demo na pre
 python demo.py --interactive
 python scenarios.py
 python plots.py
-python validate.py                             # wymaga data/hotel_bookings.csv
+python validate.py                             # wymaga data/hotel_bookings.csv (dołączony w repozytorium)
 ```
-Po `validate.py` wpisz wartości z `results/metrics.txt` na slajd 10 prezentacji i podmień wykresy z `figures/validation_*.png`.
+Zalecana kolejność: `scenarios.py` → `plots.py` → `validate.py` → `demo.py --gui` (demo na prezentacji).
+`validate.py` zapisuje `results/metrics.txt` oraz wykresy `figures/validation_*.png`, które są na slajdzie 13 prezentacji („Ocena poprawności i strojenie”).
+
+## Wyniki walidacji (119 390 rezerwacji, próg decyzji 50 %)
+| Wersja | AUC | accuracy | precision | recall |
+|---|---|---|---|---|
+| v1 (równy podział lead_time) | 0.689 | 69,6 % | 80,9 % | 23,4 % |
+| v2 (granice wg rozkładu danych) | 0.723 | 70,1 % | 71,4 % | 32,2 % |
+
+Punkt odniesienia: model „nikt nie anuluje” ma accuracy 63,0 %. Rzeczywisty odsetek anulowań rośnie z klasą decyzji (24 % → 47 % → 63 % → 98 %). FIS zaniża ryzyko dla lead_time 8–180 dni (np. 8–30 dni: dane 28 %, FIS 15 %).
 
 ## MATLAB (opcjonalnie)
 ```
@@ -48,7 +57,8 @@ run_fis
 ```
 
 ## Ograniczenia
-FIS nie jest uczony – dane służą do weryfikacji i strojenia parametrów. Pominięto deposit_type (w danych „Non Refund”
+FIS nie jest uczony – dane służą do weryfikacji i strojenia parametrów. Reguła „wiele wcześniejszych anulowań → bardzo wysokie”
+pochodzi z wiedzy eksperckiej; w danych grupy z 2–5 anulowaniami są małe (231 rezerwacji) i anulują rzadziej niż grupa z 1 anulowaniem (94 %). Pominięto deposit_type (w danych „Non Refund”
 ma paradoksalnie bardzo wysoki odsetek anulowań – artefakt danych), typ hotelu, kanał sprzedaży, segment rynku.
 
 ## Narzędzia generatywne
