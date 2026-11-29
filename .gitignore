@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# Pliki blokady / tymczasowe Office (otwarty PPTX/XLSX)
+~$*
+*.tmp
+
+# MATLAB
+*.asv
+*.mat
+slprj/
+
+# IDE / edytory
+.vscode/
+.idea/
+*.swp
+
+# System
+Thumbs.db
+desktop.ini
+.DS_Store
